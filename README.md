@@ -423,7 +423,7 @@ Interactive API docs: `http://localhost:8000/docs` (when the backend is running)
 ### Backend
 
 ```bash
-git clone 
+git clone https://github.com/bhoomika-soni/AI-Requirement-to-Software-BluePrint-Generator.git
 cd ai-requirement-to-software-blueprint-generator
 
 python -m venv venv
