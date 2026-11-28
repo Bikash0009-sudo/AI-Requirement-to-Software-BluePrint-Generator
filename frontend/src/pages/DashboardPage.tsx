@@ -4,6 +4,9 @@ import { PromptInput } from '@/components/PromptInput';
 import { ResultSectionView } from '@/components/ResultSection';
 import { ScoreMeter } from '@/components/ScoreMeter';
 import { useCompiler } from '@/hooks/useCompiler';
+import { useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
+import gsap from 'gsap';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '';
 
@@ -77,18 +80,32 @@ function EmptyState() {
 
 export default function DashboardPage() {
   const { prompt, setPrompt, data, loading, error, submit, reset, canSubmit } = useCompiler();
+  const shellRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!shellRef.current) return;
+    const context = gsap.context(() => {
+      gsap.fromTo('.hero-card', { y: 24, opacity: 0, rotate: 1.5 }, { y: 0, opacity: 1, rotate: 0, duration: 0.9, delay: 0.25, ease: 'power3.out' });
+      gsap.fromTo('.eyebrow', { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.65, stagger: 0.08, ease: 'power2.out' });
+    }, shellRef);
+    return () => context.revert();
+  }, []);
 
   const consistencyScore = data?.validation.consistency_score ?? 0;
   const scoreBreakdown = data?.validation.score_breakdown;
 
   return (
-    <main className="app-shell">
+    <main ref={shellRef} className="app-shell">
       <div className="app-background" aria-hidden="true" />
       <div className="app-container">
-        <Header />
+        <motion.div initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: 'easeOut' }}>
+          <Header />
+        </motion.div>
 
-        <section className="content-grid">
-          <div className="left-column">
+        <motion.section className="content-grid"
+          initial="hidden" animate="visible"
+          variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.14, delayChildren: 0.18 } } }}>
+          <motion.div className="left-column" variants={{ hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0 } }} transition={{ duration: 0.65 }}>
             <PromptInput
               value={prompt}
               onChange={setPrompt}
@@ -99,9 +116,9 @@ export default function DashboardPage() {
             <ScoreMeter score={consistencyScore} breakdown={scoreBreakdown} />
             {data?.spec_id && <ExportButtons specId={data.spec_id} />}
             {error ? <ErrorBanner message={error} /> : null}
-          </div>
+          </motion.div>
 
-          <div className="right-column">
+          <motion.div className="right-column" variants={{ hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0 } }} transition={{ duration: 0.75 }}>
             {loading ? (
               <LoadingState />
             ) : data ? (
@@ -119,8 +136,8 @@ export default function DashboardPage() {
             ) : (
               <EmptyState />
             )}
-          </div>
-        </section>
+          </motion.div>
+        </motion.section>
       </div>
     </main>
   );
